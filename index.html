@@ -138,7 +138,7 @@
             Haz una pausa antes de pasar la tarjeta.
           </h1>
           <p class="mt-2.5 text-sm sm:text-base text-warm-700 leading-relaxed">
-            Responde 13 preguntas rápidas y decide con calma si vale la pena comprarlo, esperar o dejarlo pasar.
+            Responde 14 preguntas rápidas y decide con calma si vale la pena comprarlo, esperar o dejarlo pasar.
           </p>
         </div>
 
@@ -202,13 +202,13 @@
         <div class="mb-6">
           <div class="flex items-center justify-between text-xs font-medium text-warm-700 mb-2">
             <span id="wizard-item-label" class="truncate max-w-[65%] text-warm-800 font-semibold"></span>
-            <span id="wizard-step-label">1 / 13</span>
+            <span id="wizard-step-label">1 / 14</span>
           </div>
           <div class="w-full h-2 bg-warm-100 rounded-full overflow-hidden">
             <div
               id="wizard-progress-bar"
               class="h-full bg-warm-900 rounded-full transition-all duration-300 ease-out"
-              style="width: 7.69%"
+              style="width: 7.14%"
             ></div>
           </div>
         </div>
@@ -276,7 +276,10 @@
 
         <!-- Artículo evaluado -->
         <div id="result-item-summary" class="mb-5 px-4 py-3 rounded-2xl bg-warm-50 border border-warm-200/70 flex items-center justify-between text-sm">
-          <span id="result-item-name" class="font-semibold text-warm-900 truncate pr-3"></span>
+          <div class="min-w-0 pr-3 flex items-center gap-2 flex-wrap">
+            <span id="result-item-name" class="font-semibold text-warm-900 truncate"></span>
+            <span id="result-item-category" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-warm-200/80 text-warm-800 whitespace-nowrap"></span>
+          </div>
           <span id="result-item-price" class="font-semibold text-warm-700 whitespace-nowrap"></span>
         </div>
 
@@ -409,30 +412,10 @@
 
   <script>
     // =========================================================================
-    // 1. DEFINICIÓN DE LAS 13 PREGUNTAS (ordenadas por fases)
+    // 1. DEFINICIÓN DE LAS 14 PREGUNTAS (ordenadas en 4 fases claras)
     // =========================================================================
     const QUESTIONS = [
       // Fase 1: Estado y filtro rápido
-      {
-        id: 'mental_state',
-        phase: 'Fase 1: Estado y filtro rápido',
-        category: 'Estado mental',
-        text: '¿Cuál es mi estado mental actual?',
-        options: [
-          { label: 'Calmada y neutral', score: 1, tag: 'pro' },
-          { label: 'Alterada o impulsiva', score: -2, tag: 'con', flag: 'impulsive' },
-        ],
-      },
-      {
-        id: 'real_reason',
-        phase: 'Fase 1: Estado y filtro rápido',
-        category: 'Intención',
-        text: '¿Cuál es la razón real por la que quiero comprarlo?',
-        options: [
-          { label: 'Una razón intencional', score: 1, tag: 'pro' },
-          { label: 'Una razón impulsiva', score: -2, tag: 'con', flag: 'impulsive' },
-        ],
-      },
       {
         id: 'two_weeks',
         phase: 'Fase 1: Estado y filtro rápido',
@@ -441,6 +424,26 @@
         options: [
           { label: 'Sí, ya lleva tiempo en mi mente', score: 1, tag: 'pro' },
           { label: 'No, es algo reciente', score: -1, tag: 'con', flag: 'not_waited' },
+        ],
+      },
+      {
+        id: 'mental_state',
+        phase: 'Fase 1: Estado y filtro rápido',
+        category: 'Estado mental',
+        text: '¿Cuál es mi estado mental actual?',
+        options: [
+          { label: 'Calmado y neutral', score: 1, tag: 'pro' },
+          { label: 'Alterado por impulso, estrés o presión externa', score: -2, tag: 'con', flag: 'impulsive' },
+        ],
+      },
+      {
+        id: 'real_reason',
+        phase: 'Fase 1: Estado y filtro rápido',
+        category: 'Intención',
+        text: '¿Cuál es la razón real por la que considero comprarlo?',
+        options: [
+          { label: 'Una razón intencional', score: 1, tag: 'pro' },
+          { label: 'Una razón impulsiva', score: -2, tag: 'con', flag: 'impulsive' },
         ],
       },
       // Fase 2: Necesidad y uso real
@@ -475,23 +478,33 @@
         ],
       },
       {
+        id: 'five_years',
+        phase: 'Fase 2: Necesidad y uso real',
+        category: 'Futuro',
+        text: '¿Dónde estará en 5 años?',
+        options: [
+          { label: 'En uso o siendo útil', score: 1, tag: 'pro' },
+          { label: 'Guardado o sin usar', score: -1, tag: 'con' },
+        ],
+      },
+      {
         id: 'storage',
         phase: 'Fase 2: Necesidad y uso real',
         category: 'Espacio',
-        text: '¿Dónde lo voy a guardar?',
+        text: '¿Dónde lo voy a guardar si lo compro?',
         options: [
           { label: 'Tengo un lugar en mente', score: 1, tag: 'pro' },
           { label: 'No estoy segura', score: -1, tag: 'con' },
         ],
       },
       {
-        id: 'five_years',
+        id: 'happy_without',
         phase: 'Fase 2: Necesidad y uso real',
-        category: 'Futuro',
-        text: '¿Dónde estará en 5 años?',
+        category: 'Bienestar',
+        text: '¿Puedo ser productiva y feliz sin esto?',
         options: [
-          { label: 'En uso / útil', score: 1, tag: 'pro' },
-          { label: 'Sin usar / olvidado', score: -1, tag: 'con' },
+          { label: 'No, realmente lo necesito', score: 1, tag: 'pro' },
+          { label: 'Sí, puedo estar igual de bien sin ello', score: -1, tag: 'con' },
         ],
       },
       // Fase 3: Costo y valor
@@ -502,7 +515,7 @@
         text: '¿Trabajarías este tiempo por esto?',
         options: [
           { label: 'Sí, lo vale', score: 1, tag: 'pro' },
-          { label: 'No, no vale ese tiempo', score: -1, tag: 'con', flag: 'not_worth_time' },
+          { label: 'No vale ese tiempo', score: -1, tag: 'con', flag: 'not_worth_time' },
         ],
       },
       {
@@ -511,7 +524,7 @@
         category: 'Valor',
         text: '¿Cuál es su costo por uso?',
         options: [
-          { label: '¿Vale mi dinero? Sí', score: 1, tag: 'pro' },
+          { label: 'Vale mi dinero', score: 1, tag: 'pro' },
           { label: 'No vale mi dinero', score: -1, tag: 'con' },
         ],
       },
@@ -527,22 +540,30 @@
       },
       // Fase 4: Prioridades y metas
       {
-        id: 'priorities',
+        id: 'purchase_category',
         phase: 'Fase 4: Prioridades y metas',
-        category: 'Enfoque',
-        text: '¿Apoya mis prioridades?',
+        category: 'Categoría',
+        text: '¿En qué categoría ingresarías esta compra?',
         options: [
-          { label: 'Sí, está alineado conmigo', score: 1, tag: 'pro' },
-          { label: 'No tanto', score: -1, tag: 'con' },
+          { label: 'Mascotas', score: 1, tag: 'pro', categoryValue: 'Mascotas' },
+          { label: 'Educación', score: 1, tag: 'pro', categoryValue: 'Educación' },
+          { label: 'Regalo', score: 1, tag: 'pro', categoryValue: 'Regalo' },
+          { label: 'Cuidado personal', score: 1, tag: 'pro', categoryValue: 'Cuidado personal' },
+          { label: 'Hogar / Mantenimiento', score: 1, tag: 'pro', categoryValue: 'Hogar / Mantenimiento' },
+          { label: 'Ocio y Cultura', score: 0, tag: 'neutral', categoryValue: 'Ocio y Cultura' },
+          { label: 'Pasatiempo / Deporte', score: 0, tag: 'neutral', categoryValue: 'Pasatiempo / Deporte' },
+          { label: 'Compras', score: -1, tag: 'con', categoryValue: 'Compras' },
+          { label: 'Vanidad', score: -1, tag: 'con', categoryValue: 'Vanidad' },
+          { label: 'Ropa / Calzado', score: -1, tag: 'con', categoryValue: 'Ropa / Calzado' },
         ],
       },
       {
-        id: 'financial_goal',
+        id: 'priorities_and_goal',
         phase: 'Fase 4: Prioridades y metas',
-        category: 'Metas',
-        text: '¿Vale la pena frenar mi siguiente meta financiera?',
+        category: 'Prioridades y metas',
+        text: '¿Apoya mis prioridades y vale la pena frenar mi siguiente meta financiera?',
         options: [
-          { label: 'Sí, vale la pena', score: 1, tag: 'pro' },
+          { label: 'Sí, está alineado con mis metas', score: 1, tag: 'pro' },
           { label: 'No, prefiero cuidar mi meta', score: -1, tag: 'con' },
         ],
       },
@@ -556,9 +577,10 @@
     let state = {
       itemName: '',
       itemPrice: 0,
+      selectedCategory: '',
       estimatedUses: 30,
       currentIndex: 0,
-      answers: [], // array de objetos { score, tag, flag }
+      answers: [], // array de objetos { score, tag, flag, categoryValue }
       lastEvaluation: null,
       savedCurrent: false,
     };
@@ -683,6 +705,7 @@
 
       state.itemName = nameInput || 'Artículo sin nombre';
       state.itemPrice = !isNaN(priceInput) && priceInput >= 0 ? priceInput : 0;
+      state.selectedCategory = '';
       state.estimatedUses = 30;
       state.currentIndex = 0;
       state.answers = [];
@@ -729,11 +752,14 @@
 
       q.options.forEach((opt, idx) => {
         const isPro = opt.tag === 'pro';
+        const isNeutral = opt.tag === 'neutral';
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `w-full text-left px-5 py-4 rounded-2xl border-2 transition-all duration-150 cursor-pointer active:scale-[0.99] flex items-center justify-between gap-3 ${
           isPro
             ? 'bg-warm-50 border-warm-200 hover:border-sage-600/50 hover:bg-sage-50 text-warm-900'
+            : isNeutral
+            ? 'bg-warm-50 border-warm-200 hover:border-warm-400 hover:bg-warm-100 text-warm-900'
             : 'bg-warm-50 border-warm-200 hover:border-terra-600/40 hover:bg-terra-50 text-warm-900'
         }`;
         btn.onclick = () => selectAnswer(opt);
@@ -746,9 +772,11 @@
         indicator.className = `shrink-0 w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold ${
           isPro
             ? 'border-sage-600/30 text-sage-700 bg-sage-100/70'
+            : isNeutral
+            ? 'border-warm-300 text-warm-700 bg-warm-200/70'
             : 'border-terra-600/30 text-terra-700 bg-terra-100/70'
         }`;
-        indicator.textContent = isPro ? '+' : '−';
+        indicator.textContent = isPro ? '+' : isNeutral ? '0' : '−';
 
         btn.appendChild(spanText);
         btn.appendChild(indicator);
@@ -954,6 +982,10 @@
     function selectAnswer(option) {
       state.answers[state.currentIndex] = option;
 
+      if (QUESTIONS[state.currentIndex].id === 'purchase_category' && option.categoryValue) {
+        state.selectedCategory = option.categoryValue;
+      }
+
       if (state.currentIndex < QUESTIONS.length - 1) {
         state.currentIndex += 1;
         renderQuestion();
@@ -1036,6 +1068,7 @@
         id: Date.now().toString(),
         name: state.itemName,
         price: state.itemPrice,
+        category: state.selectedCategory || 'Sin categoría',
         score,
         proCount,
         conCount,
@@ -1067,6 +1100,13 @@
       }
 
       document.getElementById('result-item-name').textContent = state.itemName;
+      const resultCategoryEl = document.getElementById('result-item-category');
+      if (state.selectedCategory) {
+        resultCategoryEl.textContent = state.selectedCategory;
+        resultCategoryEl.classList.remove('hidden');
+      } else {
+        resultCategoryEl.classList.add('hidden');
+      }
       document.getElementById('result-item-price').textContent =
         state.itemPrice > 0 ? formatMXN(state.itemPrice) : 'Sin precio';
 
@@ -1175,8 +1215,8 @@
         meta.className = 'mt-1 text-xs text-warm-700 flex items-center gap-2 flex-wrap';
         const priceStr = item.price > 0 ? formatMXN(item.price) : 'Sin precio';
         const scoreStr = item.score > 0 ? `+${item.score}` : `${item.score}`;
-        meta.textContent = `${item.date} · ${priceStr} · Puntaje ${scoreStr}`;
-
+        const categoryPart = item.category ? `${item.category} · ` : '';
+        meta.textContent = `${item.date} · ${categoryPart}${priceStr} · Puntaje ${scoreStr}`;
         left.appendChild(titleRow);
         left.appendChild(meta);
 
