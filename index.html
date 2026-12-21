@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¿Debería comprarlo?</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            warm: {
+              50: '#FAF9F6',
+              100: '#F3F0EA',
+              200: '#E7E1D7',
+              300: '#D5CCC0',
+              700: '#574F45',
+              800: '#3B352E',
+              900: '#25211D',
+            },
+            sage: {
+              50: '#F1F6F3',
+              100: '#DCE9E1',
+              600: '#4A7C59',
+              700: '#3B6447',
+            },
+            amberSoft: {
+              50: '#FDF8EE',
+              100: '#F8EBD2',
+              600: '#B7791F',
+              700: '#975E15',
+            },
+            terra: {
+              50: '#FDF2F2',
+              100: '#F9DFDF',
+              600: '#B85450',
+              700: '#963F3C',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #FAF9F6;
+      color: #25211D;
+    }
+
+    /* Animaciones suaves de transición entre vistas */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-view {
+      animation: fadeSlideIn 0.28s ease-out forwards;
+    }
+
+    /* Ocultar flechas de input numérico */
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type='number'] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-warm-200">
+  <!-- Header minimalista -->
+  <header class="w-full max-w-2xl mx-auto px-5 pt-6 pb-2 flex items-center justify-between">
+    <button
+      id="nav-logo"
+      class="flex items-center gap-2 text-warm-900 font-semibold tracking-tight hover:opacity-80 transition cursor-pointer"
+      onclick="navigateTo('home')"
+    >
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-warm-900 text-warm-50 text-sm font-bold">
+        ?
+      </span>
+      <span class="text-base sm:text-lg">¿Debería comprarlo?</span>
+    </button>
+
+    <nav class="flex items-center gap-2 bg-warm-100 p-1 rounded-2xl border border-warm-200/70">
+      <button
+        id="tab-home"
+        onclick="navigateTo('home')"
+        class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white text-warm-900 shadow-sm"
+      >
+        Evaluar
+      </button>
+      <button
+        id="tab-history"
+        onclick="navigateTo('history')"
+        class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all text-warm-700 hover:text-warm-900 flex items-center gap-1.5"
+      >
+        Historial
+        <span
+          id="history-count-badge"
+          class="hidden bg-warm-200 text-warm-800 text-[11px] font-semibold px-1.5 py-0.5 rounded-full leading-none"
+        >
+          0
+        </span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Contenedor principal -->
+  <main class="w-full max-w-2xl mx-auto px-5 py-6 flex-1 flex flex-col justify-center">
+    <!-- VISTA 1: INICIO -->
+    <section id="view-home" class="animate-view w-full">
+      <div class="bg-white rounded-3xl border border-warm-200/80 shadow-sm p-6 sm:p-10">
+        <div class="mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-warm-100 text-warm-700 text-xs font-medium mb-3">
+            Menos de 60 segundos
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-bold text-warm-900 tracking-tight leading-snug">
+            Haz una pausa antes de pasar la tarjeta.
+          </h1>
+          <p class="mt-2.5 text-sm sm:text-base text-warm-700 leading-relaxed">
+            Responde 12 preguntas rápidas y decide con calma si vale la pena comprarlo, esperar o dejarlo pasar.
+          </p>
+        </div>
+
+        <div class="space-y-4 mb-7">
+          <div>
+            <label for="item-name" class="block text-xs font-semibold uppercase tracking-wider text-warm-700 mb-1.5">
+              ¿Qué estás pensando comprar? <span class="font-normal normal-case text-warm-700/70">(opcional)</span>
+            </label>
+            <input
+              type="text"
+              id="item-name"
+              placeholder="Ej. Audífonos inalámbricos, chamarra, lámpara..."
+              class="w-full px-4 py-3 rounded-2xl bg-warm-50 border border-warm-200 text-warm-900 placeholder:text-warm-700/50 focus:outline-none focus:ring-2 focus:ring-warm-300 focus:border-warm-300 transition text-sm sm:text-base"
+            />
+          </div>
+
+          <div>
+            <label for="item-price" class="block text-xs font-semibold uppercase tracking-wider text-warm-700 mb-1.5">
+              Precio aproximado (MXN) <span class="font-normal normal-case text-warm-700/70">(opcional)</span>
+            </label>
+            <div class="relative">
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-warm-700/70 font-medium text-sm sm:text-base">$</span>
+              <input
+                type="number"
+                id="item-price"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                class="w-full pl-8 pr-14 py-3 rounded-2xl bg-warm-50 border border-warm-200 text-warm-900 placeholder:text-warm-700/50 focus:outline-none focus:ring-2 focus:ring-warm-300 focus:border-warm-300 transition text-sm sm:text-base"
+              />
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-warm-700/60 text-xs font-semibold">MXN</span>
+            </div>
+          </div>
+        </div>
+
+        <button
+          onclick="startWizard()"
+          class="w-full py-3.5 px-6 rounded-2xl bg-warm-900 hover:bg-warm-800 active:scale-[0.99] text-warm-50 font-semibold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          Empezar evaluación
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+
+        <div class="mt-5 text-center">
+          <button
+            onclick="navigateTo('history')"
+            class="text-xs sm:text-sm text-warm-700 hover:text-warm-900 underline underline-offset-4 decoration-warm-300 transition cursor-pointer"
+          >
+            Ver mi historial de decisiones
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: WIZARD (1 pregunta por pantalla) -->
+    <section id="view-wizard" class="hidden w-full">
+      <div class="bg-white rounded-3xl border border-warm-200/80 shadow-sm p-6 sm:p-10">
+        <!-- Barra de progreso y contador -->
+        <div class="mb-6">
+          <div class="flex items-center justify-between text-xs font-medium text-warm-700 mb-2">
+            <span id="wizard-item-label" class="truncate max-w-[65%] text-warm-800 font-semibold"></span>
+            <span id="wizard-step-label">1 / 12</span>
+          </div>
+          <div class="w-full h-2 bg-warm-100 rounded-full overflow-hidden">
+            <div
+              id="wizard-progress-bar"
+              class="h-full bg-warm-900 rounded-full transition-all duration-300 ease-out"
+              style="width: 8.33%"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Pregunta actual -->
+        <div id="question-container" class="animate-view min-h-[210px] flex flex-col justify-between">
+          <div class="mb-6">
+            <span
+              id="question-category"
+              class="inline-block text-[11px] font-semibold uppercase tracking-wider text-warm-700 bg-warm-100 px-2.5 py-1 rounded-full mb-3"
+            ></span>
+            <h2 id="question-text" class="text-xl sm:text-2xl font-bold text-warm-900 leading-snug"></h2>
+          </div>
+
+          <!-- Opciones grandes táctiles -->
+          <div id="question-options" class="grid grid-cols-1 gap-3"></div>
+        </div>
+
+        <!-- Botón atrás -->
+        <div class="mt-7 pt-5 border-t border-warm-100 flex items-center justify-between">
+          <button
+            onclick="goBack()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 -ml-3 rounded-xl text-sm font-medium text-warm-700 hover:bg-warm-100 hover:text-warm-900 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5m0 0l5-5m-5 5h12" />
+            </svg>
+            <span id="btn-back-text">Atrás</span>
+          </button>
+
+          <button
+            onclick="navigateTo('home')"
+            class="text-xs font-medium text-warm-700/70 hover:text-terra-600 transition cursor-pointer px-2 py-1"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: VEREDICTO -->
+    <section id="view-result" class="hidden w-full animate-view">
+      <div class="bg-white rounded-3xl border border-warm-200/80 shadow-sm p-6 sm:p-10">
+        <!-- Badge e icono del veredicto -->
+        <div id="result-banner" class="rounded-2xl p-6 text-center mb-6 border">
+          <div id="result-icon" class="w-12 h-12 mx-auto rounded-2xl flex items-center justify-center mb-3 text-2xl"></div>
+          <span id="result-badge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-2"></span>
+          <h2 id="result-title" class="text-2xl sm:text-3xl font-bold tracking-tight"></h2>
+          <p id="result-message" class="mt-2 text-sm sm:text-base leading-relaxed max-w-md mx-auto"></p>
+        </div>
+
+        <!-- Alerta contextual si aplica -->
+        <div id="result-alert" class="hidden mb-6 p-4 rounded-2xl bg-warm-50 border border-warm-200 text-sm text-warm-800 flex items-start gap-3">
+          <span class="text-base mt-0.5">💡</span>
+          <p id="result-alert-text" class="leading-relaxed"></p>
+        </div>
+
+        <!-- Artículo evaluado -->
+        <div id="result-item-summary" class="mb-5 px-4 py-3 rounded-2xl bg-warm-50 border border-warm-200/70 flex items-center justify-between text-sm">
+          <span id="result-item-name" class="font-semibold text-warm-900 truncate pr-3"></span>
+          <span id="result-item-price" class="font-semibold text-warm-700 whitespace-nowrap"></span>
+        </div>
+
+        <!-- Resumen de puntajes -->
+        <div class="grid grid-cols-3 gap-3 mb-7">
+          <div class="p-3.5 rounded-2xl bg-warm-50 border border-warm-200/60 text-center">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-warm-700 mb-1">Puntaje</div>
+            <div id="stat-score" class="text-xl sm:text-2xl font-bold text-warm-900">0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-sage-50 border border-sage-100 text-center">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-sage-700 mb-1">A favor</div>
+            <div id="stat-pro" class="text-xl sm:text-2xl font-bold text-sage-700">0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-terra-50 border border-terra-100 text-center">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-terra-700 mb-1">En contra</div>
+            <div id="stat-con" class="text-xl sm:text-2xl font-bold text-terra-700">0</div>
+          </div>
+        </div>
+
+        <!-- Acciones -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            id="btn-save-history"
+            onclick="saveToHistory()"
+            class="w-full py-3.5 px-5 rounded-2xl bg-warm-900 hover:bg-warm-800 active:scale-[0.99] text-warm-50 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+            Guardar en historial
+          </button>
+          <button
+            onclick="resetAndStart()"
+            class="w-full py-3.5 px-5 rounded-2xl bg-warm-100 hover:bg-warm-200 active:scale-[0.99] text-warm-900 font-semibold text-sm transition cursor-pointer"
+          >
+            Evaluar otra cosa
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: HISTORIAL -->
+    <section id="view-history" class="hidden w-full animate-view">
+      <div class="space-y-4">
+        <!-- Tarjeta de Dinero ahorrado -->
+        <div class="bg-sage-50 border border-sage-100 rounded-3xl p-5 sm:p-6 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-sage-700 mb-1">Dinero ahorrado o en pausa</p>
+            <p id="total-saved" class="text-2xl sm:text-3xl font-bold text-sage-700 tracking-tight">$0.00 MXN</p>
+            <p class="text-xs text-sage-700/80 mt-1">Suma de artículos con veredicto "No lo compres" o "Espera 14 días".</p>
+          </div>
+          <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-sage-100 items-center justify-center text-xl">
+            🌿
+          </div>
+        </div>
+
+        <!-- Lista de evaluaciones -->
+        <div class="bg-white rounded-3xl border border-warm-200/80 shadow-sm p-5 sm:p-7">
+          <div class="flex items-center justify-between mb-5">
+            <h2 class="text-lg font-bold text-warm-900">Evaluaciones guardadas</h2>
+            <button
+              id="btn-clear-history"
+              onclick="openClearModal()"
+              class="hidden text-xs font-medium text-terra-600 hover:text-terra-700 hover:bg-terra-50 px-3 py-1.5 rounded-xl transition cursor-pointer"
+            >
+              Limpiar todo
+            </button>
+          </div>
+
+          <div id="history-list" class="space-y-3"></div>
+
+          <!-- Estado vacío -->
+          <div id="history-empty" class="py-10 text-center">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-warm-100 flex items-center justify-center text-xl mb-3">
+              🕊️
+            </div>
+            <p class="text-sm font-semibold text-warm-900">Aún no hay evaluaciones guardadas</p>
+            <p class="text-xs sm:text-sm text-warm-700 mt-1 mb-5">
+              Cuando evalúes un artículo y lo guardes, aparecerá aquí para que veas tu progreso.
+            </p>
+            <button
+              onclick="navigateTo('home')"
+              class="px-5 py-2.5 rounded-2xl bg-warm-900 text-warm-50 text-xs sm:text-sm font-semibold hover:bg-warm-800 transition cursor-pointer"
+            >
+              Hacer mi primera evaluación
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal personalizado para confirmar limpieza de historial (sin confirm/alert) -->
+  <div
+    id="clear-modal"
+    class="hidden fixed inset-0 z-50 bg-warm-900/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+  >
+    <div class="bg-white rounded-3xl border border-warm-200 shadow-lg max-w-sm w-full p-6 animate-view">
+      <h3 class="text-lg font-bold text-warm-900">¿Limpiar todo el historial?</h3>
+      <p class="text-sm text-warm-700 mt-2 leading-relaxed">
+        Se eliminarán todas tus evaluaciones guardadas y el contador de dinero ahorrado volverá a $0.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button
+          onclick="closeClearModal()"
+          class="px-4 py-2.5 rounded-xl bg-warm-100 hover:bg-warm-200 text-warm-800 text-sm font-semibold transition cursor-pointer"
+        >
+          Cancelar
+        </button>
+        <button
+          onclick="confirmClearHistory()"
+          class="px-4 py-2.5 rounded-xl bg-terra-600 hover:bg-terra-700 text-white text-sm font-semibold transition cursor-pointer"
+        >
+          Sí, limpiar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificación -->
+  <div
+    id="toast"
+    class="pointer-events-none opacity-0 translate-y-3 fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-warm-900 text-warm-50 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-2xl shadow-lg transition-all duration-300"
+  ></div>
+
+  <!-- Footer sutil -->
+  <footer class="w-full max-w-2xl mx-auto px-5 pb-6 pt-2 text-center text-xs text-warm-700/70">
+    Tus datos se guardan solo en tu navegador (localStorage).
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. DEFINICIÓN DE LAS 12 PREGUNTAS (basadas en la infografía)
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        id: 'two_weeks',
+        category: 'Tiempo',
+        text: '¿Lo he pensado durante al menos dos semanas?',
+        options: [
+          { label: 'Sí, ya lleva tiempo en mi mente', score: 1, tag: 'pro' },
+          { label: 'No, es algo reciente', score: -1, tag: 'con', flag: 'not_waited' },
+        ],
+      },
+      {
+        id: 'problem',
+        category: 'Necesidad',
+        text: '¿Resuelve un problema que genuinamente he notado?',
+        options: [
+          { label: 'Sí, es un problema real', score: 1, tag: 'pro' },
+          { label: 'No realmente', score: -1, tag: 'con' },
+        ],
+      },
+      {
+        id: 'similar',
+        category: 'Inventario',
+        text: '¿Ya tengo algo similar?',
+        options: [
+          { label: 'No, no tengo nada parecido', score: 1, tag: 'pro' },
+          { label: 'Sí, ya tengo algo que cumple esa función', score: -1, tag: 'con' },
+        ],
+      },
+      {
+        id: 'financial_goal',
+        category: 'Metas',
+        text: '¿Vale la pena frenar el avance hacia mi siguiente meta financiera?',
+        options: [
+          { label: 'Sí, vale la pena', score: 1, tag: 'pro' },
+          { label: 'No, prefiero cuidar mi meta', score: -1, tag: 'con' },
+        ],
+      },
+      {
+        id: 'five_years',
+        category: 'Futuro',
+        text: '¿Dónde estará en 5 años?',
+        options: [
+          { label: 'En uso / Usándolo', score: 1, tag: 'pro' },
+          { label: 'Guardado o sin usar', score: -1, tag: 'con' },
+        ],
+      },
+      {
+        id: 'storage',
+        category: 'Espacio',
+        text: '¿Dónde lo voy a guardar si lo compro?',
+        options: [
+          { label: 'Tengo un lugar pensado', score: 1, tag: 'pro' },
+          { label: 'No estoy segura', score: -1, tag: 'con' },
+        ],
+      },
+      {
+        id: 'work_hours',
+        category: 'Esfuerzo',
+        text: '¿Cuántas horas de trabajo me cuesta pagarlo?',
+        options: [
+          { label: 'No mucho tiempo', score: 1, tag: 'pro' },
+          { label: 'Una cantidad significativa', score: -1, tag: 'con' },
+        ],
+      },
+      {
+        id: 'happy_without',
+        category: 'Bienestar',
+        text: '¿Puedo ser productiva y feliz sin esto?',
+        options: [
+          { label: 'No, realmente lo necesito', score: 1, tag: 'pro' },
+          { label: 'Sí, puedo estar igual de bien sin esto', score: -1, tag: 'con' },
+        ],
+      },
+      {
+        id: 'cost_per_use',
+        category: 'Valor',
+        text: '¿Cuál es su costo por uso?',
+        options: [
+          { label: 'Vale la pena mi dinero', score: 1, tag: 'pro' },
+          { label: 'No vale la pena', score: -1, tag: 'con' },
+        ],
+      },
+      {
+        id: 'priorities',
+        category: 'Enfoque',
+        text: '¿Comprarlo apoya mis prioridades actuales?',
+        options: [
+          { label: 'Sí, está alineado conmigo', score: 1, tag: 'pro' },
+          { label: 'No tanto', score: -1, tag: 'con' },
+        ],
+      },
+      {
+        id: 'quality',
+        category: 'Calidad y precio',
+        text: '¿Es la mejor forma de conseguirlo y tiene buena calidad para su precio?',
+        options: [
+          { label: 'Sí, buena calidad y precio justo', score: 1, tag: 'pro' },
+          { label: 'No, podría haber una mejor opción', score: -1, tag: 'con' },
+        ],
+      },
+      {
+        id: 'mental_state',
+        category: 'Estado mental',
+        text: '¿Cuál es mi estado mental actual y la razón real de compra?',
+        options: [
+          { label: 'Calmada e intencional', score: 1, tag: 'pro' },
+          { label: 'Alterada o impulsiva', score: -2, tag: 'con', flag: 'impulsive' },
+        ],
+      },
+    ];
+
+    const STORAGE_KEY = 'deberia_comprarlo_historial_v1';
+
+    // =========================================================================
+    // 2. ESTADO DE LA APLICACIÓN
+    // =========================================================================
+    let state = {
+      itemName: '',
+      itemPrice: 0,
+      currentIndex: 0,
+      answers: [], // array de objetos { score, tag, flag }
+      lastEvaluation: null,
+      savedCurrent: false,
+    };
+
+    // =========================================================================
+    // 3. UTILIDADES (formato moneda, localStorage, toast)
+    // =========================================================================
+    function formatMXN(amount) {
+      const value = Number(amount) || 0;
+      return new Intl.NumberFormat('es-MX', {
+        style: 'currency',
+        currency: 'MXN',
+        minimumFractionDigits: 2,
+      }).format(value);
+    }
+
+    function getHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setHistory(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        showToast('No se pudo guardar en el almacenamiento local.');
+      }
+      updateHistoryBadge();
+    }
+
+    function updateHistoryBadge() {
+      const badge = document.getElementById('history-count-badge');
+      const count = getHistory().length;
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 4. NAVEGACIÓN ENTRE VISTAS
+    // =========================================================================
+    function navigateTo(viewName) {
+      const views = ['home', 'wizard', 'result', 'history'];
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        if (v === viewName) {
+          el.classList.remove('hidden');
+          // Reiniciar animación suave
+          el.classList.remove('animate-view');
+          void el.offsetWidth;
+          el.classList.add('animate-view');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      // Actualizar estilos de pestañas en header
+      const tabHome = document.getElementById('tab-home');
+      const tabHistory = document.getElementById('tab-history');
+
+      if (viewName === 'history') {
+        tabHistory.className =
+          'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white text-warm-900 shadow-sm flex items-center gap-1.5';
+        tabHome.className =
+          'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all text-warm-700 hover:text-warm-900';
+        renderHistory();
+      } else {
+        tabHome.className =
+          'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white text-warm-900 shadow-sm';
+        tabHistory.className =
+          'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all text-warm-700 hover:text-warm-900 flex items-center gap-1.5';
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. FLUJO DEL WIZARD
+    // =========================================================================
+    function startWizard() {
+      const nameInput = document.getElementById('item-name').value.trim();
+      const priceInput = parseFloat(document.getElementById('item-price').value);
+
+      state.itemName = nameInput || 'Artículo sin nombre';
+      state.itemPrice = !isNaN(priceInput) && priceInput >= 0 ? priceInput : 0;
+      state.currentIndex = 0;
+      state.answers = [];
+      state.savedCurrent = false;
+
+      document.getElementById('wizard-item-label').textContent = state.itemName;
+      navigateTo('wizard');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      const total = QUESTIONS.length;
+      const progress = ((state.currentIndex + 1) / total) * 100;
+
+      document.getElementById('wizard-step-label').textContent = `${state.currentIndex + 1} / ${total}`;
+      document.getElementById('wizard-progress-bar').style.width = `${progress}%`;
+      document.getElementById('btn-back-text').textContent = state.currentIndex === 0 ? 'Inicio' : 'Atrás';
+
+      const container = document.getElementById('question-container');
+      container.classList.remove('animate-view');
+      void container.offsetWidth;
+      container.classList.add('animate-view');
+
+      document.getElementById('question-category').textContent = q.category;
+      document.getElementById('question-text').textContent = q.text;
+
+      const optionsDiv = document.getElementById('question-options');
+      optionsDiv.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const isPro = opt.tag === 'pro';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left px-5 py-4 rounded-2xl border-2 transition-all duration-150 cursor-pointer active:scale-[0.99] flex items-center justify-between gap-3 ${
+          isPro
+            ? 'bg-warm-50 border-warm-200 hover:border-sage-600/50 hover:bg-sage-50 text-warm-900'
+            : 'bg-warm-50 border-warm-200 hover:border-terra-600/40 hover:bg-terra-50 text-warm-900'
+        }`;
+        btn.onclick = () => selectAnswer(opt);
+
+        const spanText = document.createElement('span');
+        spanText.className = 'font-medium text-sm sm:text-base leading-snug';
+        spanText.textContent = opt.label;
+
+        const indicator = document.createElement('span');
+        indicator.className = `shrink-0 w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold ${
+          isPro
+            ? 'border-sage-600/30 text-sage-700 bg-sage-100/70'
+            : 'border-terra-600/30 text-terra-700 bg-terra-100/70'
+        }`;
+        indicator.textContent = isPro ? '+' : '−';
+
+        btn.appendChild(spanText);
+        btn.appendChild(indicator);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(option) {
+      state.answers[state.currentIndex] = option;
+
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        calculateVerdict();
+      }
+    }
+
+    function goBack() {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderQuestion();
+      } else {
+        navigateTo('home');
+      }
+    }
+
+    // =========================================================================
+    // 6. CÁLCULO Y RENDER DEL VEREDICTO
+    // =========================================================================
+    function calculateVerdict() {
+      const score = state.answers.reduce((acc, a) => acc + a.score, 0);
+      const proCount = state.answers.filter((a) => a.tag === 'pro').length;
+      const conCount = state.answers.filter((a) => a.tag === 'con').length;
+      const isImpulsive = state.answers.some((a) => a.flag === 'impulsive');
+      const notWaitedTwoWeeks = state.answers.some((a) => a.flag === 'not_waited');
+
+      let verdict = '';
+      let verdictKey = '';
+      let message = '';
+      let alertNote = '';
+      let icon = '';
+      let bannerClass = '';
+      let iconClass = '';
+      let badgeClass = '';
+
+      if (isImpulsive || score <= 0) {
+        verdict = 'No lo compres';
+        verdictKey = 'dont';
+        icon = '🛑';
+        bannerClass = 'bg-terra-50 border-terra-100 text-terra-700';
+        iconClass = 'bg-terra-100';
+        badgeClass = 'bg-terra-100 text-terra-700';
+        message = isImpulsive
+          ? 'Tu evaluación marcó un estado impulsivo o alterado. Es una señal clara para cerrar la pestaña y proteger tu dinero.'
+          : 'Por ahora las razones en contra pesan más que las razones a favor. Dejarlo pasar te acercará a tus metas reales.';
+        if (isImpulsive) {
+          alertNote =
+            'Alerta de impulso: cuando compramos alteradas, estresadas o por presión externa, suele haber arrepentimiento después. Date un respiro primero.';
+        }
+      } else if (notWaitedTwoWeeks || score < 6) {
+        verdict = 'Espera 14 días';
+        verdictKey = 'wait';
+        icon = '⏳';
+        bannerClass = 'bg-amberSoft-50 border-amberSoft-100 text-amberSoft-700';
+        iconClass = 'bg-amberSoft-100';
+        badgeClass = 'bg-amberSoft-100 text-amberSoft-700';
+        message =
+          'No parece una mala compra, pero todavía no es un "sí" rotundo. Anótalo y vuelve a evaluarlo en dos semanas.';
+        if (notWaitedTwoWeeks) {
+          alertNote =
+            'Regla de las 2 semanas: como aún no lo has pensado durante al menos 14 días, dejarlo enfriar te ayudará a saber si realmente lo quieres.';
+        }
+      } else {
+        verdict = 'Cómpralo';
+        verdictKey = 'buy';
+        icon = '✨';
+        bannerClass = 'bg-sage-50 border-sage-100 text-sage-700';
+        iconClass = 'bg-sage-100';
+        badgeClass = 'bg-sage-100 text-sage-700';
+        message =
+          '¡Todo se ve en orden! Es una compra pensada, alineada con tus prioridades y sin señales de impulso.';
+      }
+
+      state.lastEvaluation = {
+        id: Date.now().toString(),
+        name: state.itemName,
+        price: state.itemPrice,
+        score,
+        proCount,
+        conCount,
+        verdict,
+        verdictKey,
+        date: new Date().toLocaleDateString('es-MX', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        }),
+      };
+
+      // Pintar UI de resultado
+      const banner = document.getElementById('result-banner');
+      banner.className = `rounded-2xl p-6 text-center mb-6 border ${bannerClass}`;
+      document.getElementById('result-icon').className = `w-12 h-12 mx-auto rounded-2xl flex items-center justify-center mb-3 text-2xl ${iconClass}`;
+      document.getElementById('result-icon').textContent = icon;
+      document.getElementById('result-badge').className = `inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-2 ${badgeClass}`;
+      document.getElementById('result-badge').textContent = 'Veredicto';
+      document.getElementById('result-title').textContent = verdict;
+      document.getElementById('result-message').textContent = message;
+
+      const alertBox = document.getElementById('result-alert');
+      if (alertNote) {
+        document.getElementById('result-alert-text').textContent = alertNote;
+        alertBox.classList.remove('hidden');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      document.getElementById('result-item-name').textContent = state.itemName;
+      document.getElementById('result-item-price').textContent =
+        state.itemPrice > 0 ? formatMXN(state.itemPrice) : 'Sin precio';
+
+      document.getElementById('stat-score').textContent = score > 0 ? `+${score}` : score;
+      document.getElementById('stat-pro').textContent = proCount;
+      document.getElementById('stat-con').textContent = conCount;
+
+      const saveBtn = document.getElementById('btn-save-history');
+      saveBtn.disabled = false;
+      saveBtn.className =
+        'w-full py-3.5 px-5 rounded-2xl bg-warm-900 hover:bg-warm-800 active:scale-[0.99] text-warm-50 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer';
+      saveBtn.innerHTML = `
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+        </svg>
+        Guardar en historial
+      `;
+
+      navigateTo('result');
+    }
+
+    function saveToHistory() {
+      if (!state.lastEvaluation || state.savedCurrent) return;
+
+      const list = getHistory();
+      list.unshift(state.lastEvaluation);
+      setHistory(list);
+      state.savedCurrent = true;
+
+      const saveBtn = document.getElementById('btn-save-history');
+      saveBtn.disabled = true;
+      saveBtn.className =
+        'w-full py-3.5 px-5 rounded-2xl bg-sage-100 text-sage-700 font-semibold text-sm flex items-center justify-center gap-2 cursor-default';
+      saveBtn.innerHTML = `
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        Guardado en historial
+      `;
+      showToast('Evaluación guardada en tu historial');
+    }
+
+    function resetAndStart() {
+      document.getElementById('item-name').value = '';
+      document.getElementById('item-price').value = '';
+      navigateTo('home');
+    }
+
+    // =========================================================================
+    // 7. HISTORIAL (render, eliminar registro, limpiar todo)
+    // =========================================================================
+    function renderHistory() {
+      const list = getHistory();
+      const listEl = document.getElementById('history-list');
+      const emptyEl = document.getElementById('history-empty');
+      const clearBtn = document.getElementById('btn-clear-history');
+
+      // Calcular dinero ahorrado ("No lo compres" o "Espera 14 días")
+      const savedTotal = list.reduce((sum, item) => {
+        if (item.verdictKey === 'dont' || item.verdictKey === 'wait') {
+          return sum + (Number(item.price) || 0);
+        }
+        return sum;
+      }, 0);
+      document.getElementById('total-saved').textContent = `${formatMXN(savedTotal)} MXN`;
+
+      listEl.innerHTML = '';
+
+      if (list.length === 0) {
+        emptyEl.classList.remove('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      clearBtn.classList.remove('hidden');
+
+      list.forEach((item) => {
+        let badgeStyle = 'bg-warm-100 text-warm-700';
+        if (item.verdictKey === 'buy') badgeStyle = 'bg-sage-100 text-sage-700';
+        if (item.verdictKey === 'wait') badgeStyle = 'bg-amberSoft-100 text-amberSoft-700';
+        if (item.verdictKey === 'dont') badgeStyle = 'bg-terra-100 text-terra-700';
+
+        const card = document.createElement('div');
+        card.className =
+          'p-4 rounded-2xl bg-warm-50 border border-warm-200/70 flex items-center justify-between gap-3 transition hover:border-warm-300';
+
+        const left = document.createElement('div');
+        left.className = 'min-w-0 flex-1';
+
+        const titleRow = document.createElement('div');
+        titleRow.className = 'flex items-center gap-2 flex-wrap';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'font-semibold text-sm sm:text-base text-warm-900 truncate';
+        nameEl.textContent = item.name;
+
+        const badge = document.createElement('span');
+        badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${badgeStyle}`;
+        badge.textContent = item.verdict;
+
+        titleRow.appendChild(nameEl);
+        titleRow.appendChild(badge);
+
+        const meta = document.createElement('div');
+        meta.className = 'mt-1 text-xs text-warm-700 flex items-center gap-2 flex-wrap';
+        const priceStr = item.price > 0 ? formatMXN(item.price) : 'Sin precio';
+        const scoreStr = item.score > 0 ? `+${item.score}` : `${item.score}`;
+        meta.textContent = `${item.date} · ${priceStr} · Puntaje ${scoreStr}`;
+
+        left.appendChild(titleRow);
+        left.appendChild(meta);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.title = 'Eliminar';
+        delBtn.className =
+          'shrink-0 p-2 rounded-xl text-warm-700/60 hover:text-terra-600 hover:bg-terra-50 transition cursor-pointer';
+        delBtn.onclick = () => deleteHistoryItem(item.id);
+        delBtn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        `;
+
+        card.appendChild(left);
+        card.appendChild(delBtn);
+        listEl.appendChild(card);
+      });
+    }
+
+    function deleteHistoryItem(id) {
+      const updated = getHistory().filter((item) => item.id !== id);
+      setHistory(updated);
+      renderHistory();
+      showToast('Registro eliminado');
+    }
+
+    function openClearModal() {
+      document.getElementById('clear-modal').classList.remove('hidden');
+    }
+
+    function closeClearModal() {
+      document.getElementById('clear-modal').classList.add('hidden');
+    }
+
+    function confirmClearHistory() {
+      setHistory([]);
+      closeClearModal();
+      renderHistory();
+      showToast('Historial limpiado');
+    }
+
+    // Inicialización
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHistoryBadge();
+    });
+  </script>
+</body>
+</html>
