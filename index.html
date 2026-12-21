@@ -138,7 +138,7 @@
             Haz una pausa antes de pasar la tarjeta.
           </h1>
           <p class="mt-2.5 text-sm sm:text-base text-warm-700 leading-relaxed">
-            Responde 12 preguntas rápidas y decide con calma si vale la pena comprarlo, esperar o dejarlo pasar.
+            Responde 13 preguntas rápidas y decide con calma si vale la pena comprarlo, esperar o dejarlo pasar.
           </p>
         </div>
 
@@ -202,13 +202,13 @@
         <div class="mb-6">
           <div class="flex items-center justify-between text-xs font-medium text-warm-700 mb-2">
             <span id="wizard-item-label" class="truncate max-w-[65%] text-warm-800 font-semibold"></span>
-            <span id="wizard-step-label">1 / 12</span>
+            <span id="wizard-step-label">1 / 13</span>
           </div>
           <div class="w-full h-2 bg-warm-100 rounded-full overflow-hidden">
             <div
               id="wizard-progress-bar"
               class="h-full bg-warm-900 rounded-full transition-all duration-300 ease-out"
-              style="width: 8.33%"
+              style="width: 7.69%"
             ></div>
           </div>
         </div>
@@ -216,10 +216,16 @@
         <!-- Pregunta actual -->
         <div id="question-container" class="animate-view min-h-[210px] flex flex-col justify-between">
           <div class="mb-6">
-            <span
-              id="question-category"
-              class="inline-block text-[11px] font-semibold uppercase tracking-wider text-warm-700 bg-warm-100 px-2.5 py-1 rounded-full mb-3"
-            ></span>
+            <div class="flex items-center flex-wrap gap-2 mb-3">
+              <span
+                id="question-phase"
+                class="inline-block text-[11px] font-semibold text-warm-700/90 bg-warm-50 border border-warm-200 px-2.5 py-0.5 rounded-full"
+              ></span>
+              <span
+                id="question-category"
+                class="inline-block text-[11px] font-semibold uppercase tracking-wider text-warm-700 bg-warm-100 px-2.5 py-1 rounded-full"
+              ></span>
+            </div>
             <h2 id="question-text" class="text-xl sm:text-2xl font-bold text-warm-900 leading-snug"></h2>
             <!-- Contenedor para widgets interactivos (horas de trabajo / costo por uso) -->
             <div id="question-widget" class="hidden mt-4"></div>
@@ -403,22 +409,46 @@
 
   <script>
     // =========================================================================
-    // 1. DEFINICIÓN DE LAS 12 PREGUNTAS (basadas en la infografía)
+    // 1. DEFINICIÓN DE LAS 13 PREGUNTAS (ordenadas por fases)
     // =========================================================================
     const QUESTIONS = [
+      // Fase 1: Estado y filtro rápido
+      {
+        id: 'mental_state',
+        phase: 'Fase 1: Estado y filtro rápido',
+        category: 'Estado mental',
+        text: '¿Cuál es mi estado mental actual?',
+        options: [
+          { label: 'Calmada y neutral', score: 1, tag: 'pro' },
+          { label: 'Alterada o impulsiva', score: -2, tag: 'con', flag: 'impulsive' },
+        ],
+      },
+      {
+        id: 'real_reason',
+        phase: 'Fase 1: Estado y filtro rápido',
+        category: 'Intención',
+        text: '¿Cuál es la razón real por la que quiero comprarlo?',
+        options: [
+          { label: 'Una razón intencional', score: 1, tag: 'pro' },
+          { label: 'Una razón impulsiva', score: -2, tag: 'con', flag: 'impulsive' },
+        ],
+      },
       {
         id: 'two_weeks',
+        phase: 'Fase 1: Estado y filtro rápido',
         category: 'Tiempo',
-        text: '¿Lo he pensado durante al menos dos semanas?',
+        text: '¿Lo he pensado al menos dos semanas?',
         options: [
           { label: 'Sí, ya lleva tiempo en mi mente', score: 1, tag: 'pro' },
           { label: 'No, es algo reciente', score: -1, tag: 'con', flag: 'not_waited' },
         ],
       },
+      // Fase 2: Necesidad y uso real
       {
         id: 'problem',
+        phase: 'Fase 2: Necesidad y uso real',
         category: 'Necesidad',
-        text: '¿Resuelve un problema que genuinamente he notado?',
+        text: '¿Resuelve un problema que genuinamente noté?',
         options: [
           { label: 'Sí, es un problema real', score: 1, tag: 'pro' },
           { label: 'No realmente', score: -1, tag: 'con' },
@@ -426,6 +456,7 @@
       },
       {
         id: 'similar',
+        phase: 'Fase 2: Necesidad y uso real',
         category: 'Inventario',
         text: '¿Ya tengo algo similar?',
         options: [
@@ -434,34 +465,39 @@
         ],
       },
       {
-        id: 'financial_goal',
-        category: 'Metas',
-        text: '¿Vale la pena frenar el avance hacia mi siguiente meta financiera?',
+        id: 'weekly_use',
+        phase: 'Fase 2: Necesidad y uso real',
+        category: 'Frecuencia',
+        text: '¿Lo vas a usar más de una vez a la semana?',
         options: [
-          { label: 'Sí, vale la pena', score: 1, tag: 'pro' },
-          { label: 'No, prefiero cuidar mi meta', score: -1, tag: 'con' },
-        ],
-      },
-      {
-        id: 'five_years',
-        category: 'Futuro',
-        text: '¿Dónde estará en 5 años?',
-        options: [
-          { label: 'En uso / Usándolo', score: 1, tag: 'pro' },
-          { label: 'Guardado o sin usar', score: -1, tag: 'con' },
+          { label: 'Sí, seguido', score: 1, tag: 'pro' },
+          { label: 'No, ocasionalmente', score: -1, tag: 'con' },
         ],
       },
       {
         id: 'storage',
+        phase: 'Fase 2: Necesidad y uso real',
         category: 'Espacio',
-        text: '¿Dónde lo voy a guardar si lo compro?',
+        text: '¿Dónde lo voy a guardar?',
         options: [
-          { label: 'Tengo un lugar pensado', score: 1, tag: 'pro' },
+          { label: 'Tengo un lugar en mente', score: 1, tag: 'pro' },
           { label: 'No estoy segura', score: -1, tag: 'con' },
         ],
       },
       {
+        id: 'five_years',
+        phase: 'Fase 2: Necesidad y uso real',
+        category: 'Futuro',
+        text: '¿Dónde estará en 5 años?',
+        options: [
+          { label: 'En uso / útil', score: 1, tag: 'pro' },
+          { label: 'Sin usar / olvidado', score: -1, tag: 'con' },
+        ],
+      },
+      // Fase 3: Costo y valor
+      {
         id: 'work_hours',
+        phase: 'Fase 3: Costo y valor',
         category: 'Esfuerzo',
         text: '¿Trabajarías este tiempo por esto?',
         options: [
@@ -470,34 +506,18 @@
         ],
       },
       {
-        id: 'happy_without',
-        category: 'Bienestar',
-        text: '¿Puedo ser productiva y feliz sin esto?',
-        options: [
-          { label: 'No, realmente lo necesito', score: 1, tag: 'pro' },
-          { label: 'Sí, puedo estar igual de bien sin esto', score: -1, tag: 'con' },
-        ],
-      },
-      {
         id: 'cost_per_use',
+        phase: 'Fase 3: Costo y valor',
         category: 'Valor',
         text: '¿Cuál es su costo por uso?',
         options: [
-          { label: 'Sí, vale mi dinero', score: 1, tag: 'pro' },
+          { label: '¿Vale mi dinero? Sí', score: 1, tag: 'pro' },
           { label: 'No vale mi dinero', score: -1, tag: 'con' },
         ],
       },
       {
-        id: 'priorities',
-        category: 'Enfoque',
-        text: '¿Comprarlo apoya mis prioridades actuales?',
-        options: [
-          { label: 'Sí, está alineado conmigo', score: 1, tag: 'pro' },
-          { label: 'No tanto', score: -1, tag: 'con' },
-        ],
-      },
-      {
         id: 'quality',
+        phase: 'Fase 3: Costo y valor',
         category: 'Calidad y precio',
         text: '¿Es la mejor forma de conseguirlo y tiene buena calidad para su precio?',
         options: [
@@ -505,13 +525,25 @@
           { label: 'No, podría haber una mejor opción', score: -1, tag: 'con' },
         ],
       },
+      // Fase 4: Prioridades y metas
       {
-        id: 'mental_state',
-        category: 'Estado mental',
-        text: '¿Cuál es mi estado mental actual y la razón real de compra?',
+        id: 'priorities',
+        phase: 'Fase 4: Prioridades y metas',
+        category: 'Enfoque',
+        text: '¿Apoya mis prioridades?',
         options: [
-          { label: 'Calmada e intencional', score: 1, tag: 'pro' },
-          { label: 'Alterada o impulsiva', score: -2, tag: 'con', flag: 'impulsive' },
+          { label: 'Sí, está alineado conmigo', score: 1, tag: 'pro' },
+          { label: 'No tanto', score: -1, tag: 'con' },
+        ],
+      },
+      {
+        id: 'financial_goal',
+        phase: 'Fase 4: Prioridades y metas',
+        category: 'Metas',
+        text: '¿Vale la pena frenar mi siguiente meta financiera?',
+        options: [
+          { label: 'Sí, vale la pena', score: 1, tag: 'pro' },
+          { label: 'No, prefiero cuidar mi meta', score: -1, tag: 'con' },
         ],
       },
     ];
@@ -675,6 +707,7 @@
       void container.offsetWidth;
       container.classList.add('animate-view');
 
+      document.getElementById('question-phase').textContent = q.phase;
       document.getElementById('question-category').textContent = q.category;
 
       const textEl = document.getElementById('question-text');
